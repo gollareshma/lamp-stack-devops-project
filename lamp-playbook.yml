@@ -1,0 +1,115 @@
+- name: LAMP Stack Setup on Ubuntu
+  hosts: localhost
+  connection: local
+  become: yes
+
+  vars:
+    mysql_root_password: "DevOps@2024"
+    mysql_database: "devops_project"
+    mysql_user: "devopsuser"
+    mysql_password: "DevOps@2024"
+
+  tasks:
+
+    # ----------------------------------------
+    # TASK 1 - Update System
+    # ----------------------------------------
+    - name: Update and upgrade apt packages
+      apt:
+        update_cache: yes
+        upgrade: yes
+
+    # ----------------------------------------
+    # TASK 2 - Install Apache
+    # ----------------------------------------
+    - name: Install Apache web server
+      apt:
+        name: apache2
+        state: present
+
+    - name: Start and enable Apache
+      service:
+        name: apache2
+        state: started
+        enabled: yes
+
+    # ----------------------------------------
+    # TASK 3 - Install MySQL
+    # ----------------------------------------
+    - name: Install MySQL server
+      apt:
+        name: mysql-server
+        state: present
+
+    - name: Start and enable MySQL
+      service:
+        name: mysql
+        state: started
+        enabled: yes
+
+    # ----------------------------------------
+    # TASK 4 - Install PHP
+    # ----------------------------------------
+    - name: Install PHP and required modules
+      apt:
+        name:
+          - php
+          - libapache2-mod-php
+          - php-mysql
+          - python3-pymysql
+        state: present
+
+    - name: Restart Apache after PHP install
+      service:
+        name: apache2
+        state: restarted
+
+    # ----------------------------------------
+    # TASK 5 - Setup MySQL Database
+    # ----------------------------------------
+    - name: Install python3-pymysql for Ansible MySQL modules
+      apt:
+        name: python3-pymysql
+        state: present
+
+    - name: Create MySQL database
+      mysql_db:
+        name: "{{ mysql_database }}"
+        state: present
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+
+    - name: Create MySQL user
+      mysql_user:
+        name: "{{ mysql_user }}"
+        password: "{{ mysql_password }}"
+        priv: "{{ mysql_database }}.*:ALL"
+        state: present
+        login_unix_socket: /var/run/mysqld/mysqld.sock
+
+    # ----------------------------------------
+    # TASK 6 - Verify Services
+    # ----------------------------------------
+    - name: Check Apache is running
+      service:
+        name: apache2
+        state: started
+
+    - name: Check MySQL is running
+      service:
+        name: mysql
+        state: started
+
+    # ----------------------------------------
+    # TASK 7 - Print Final Summary
+    # ----------------------------------------
+    - name: Print completion message
+      debug:
+        msg:
+          - "============================================"
+          - "   LAMP STACK ANSIBLE SETUP COMPLETE!      "
+          - "============================================"
+          - "Apache  : Running on Port 80"
+          - "MySQL   : Running on Port 3306"
+          - "Database: {{ mysql_database }}"
+          - "DB User : {{ mysql_user }}"
+          - "============================================"
