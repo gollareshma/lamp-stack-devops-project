@@ -62,7 +62,7 @@ Project screenshots will be added in the screenshots folder.
 
 Name: Golla Reshma  
 Degree: B.Tech (CSE - AI & ML)  
-Goal: DevOps Engineer  
+Goal: MLOps Engineer  
 
 GitHub: https://github.com/gollareshma
 
