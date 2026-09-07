@@ -152,4 +152,3 @@
   ## Author
 
   **Golla Reshma** — B.Tech (CSE — AI & ML)
-  Aspiring MLOps Engineer · [github.com/gollareshma](https://github.com/gollareshma)
